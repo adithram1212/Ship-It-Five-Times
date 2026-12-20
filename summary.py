@@ -1,5 +1,4 @@
 import sys
-from collections import Counter
 
 filename = sys.argv[1]
 position = int(sys.argv[2])
@@ -10,22 +9,35 @@ with open(filename) as f:
 
 print("Total lines:", len(lines))
 
-counts = Counter()
+counts = {}
 skipped = 0
 
 for line in lines:
     fields = line.split()
     if len(fields) <= position:
-        skipped += 1   # too short or blank — can't reach the field we need
+        skipped += 1
         continue
     if keyword not in line:
-        continue        # well-formed, just not a match — not a "skip"
+        continue
     key = fields[position]
-    counts[key] += 1
+    if key in counts:
+        counts[key] += 1
+    else:
+        counts[key] = 1
 
 print("Top 5:")
-for item, n in counts.most_common(5):
-    print(item, n)
+remaining = dict(counts)  # work on a copy so the real counts stay untouched
+for _ in range(5):
+    best_key = ""
+    best_count = -1
+    for key in remaining:
+        if remaining[key] > best_count:
+            best_key = key
+            best_count = remaining[key]
+    if best_count == -1:
+        break  # fewer than 5 distinct keys exist
+    print(best_key, best_count)
+    del remaining[best_key]
 
 percentage = (skipped / len(lines) * 100) if lines else 0
 print(f"Skipped {skipped} lines that didn't fit the expected format. ({percentage:.1f}%)")
